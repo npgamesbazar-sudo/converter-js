@@ -175,11 +175,11 @@ function convertChannelObjects(channels: Record<string, any>, asyncapi: AsyncAPI
     const publishMessages = toStandaloneOperation({kind: 'publish', channel, asyncapi, operations, context, inComponents, channelId, channelAddress, options, oldPath});
     const subscribeMessages = toStandaloneOperation({kind: 'subscribe', channel, asyncapi, operations, context, inComponents, channelId, channelAddress, options, oldPath});
 
-    if (publishMessages || subscribeMessages) {
-      const allOperationMessages = {
-        ...publishMessages,
-        ...subscribeMessages,
-      }
+    const allOperationMessages = {
+      ...publishMessages,
+      ...subscribeMessages,
+    }
+    if (Object.keys(allOperationMessages).length > 0) {
       channel.messages = convertMessages({
         messages: allOperationMessages
       });
@@ -205,7 +205,7 @@ type SetOperationsOnRootData = {
  */
 function setOperationsOnRoot(data: SetOperationsOnRootData){
   const {operations, inComponents, asyncapi, oldPath} = data; 
-  if (Object.keys(operations)) {
+  if (Object.keys(operations).length > 0) {
     if (inComponents) {
       const components = asyncapi.components = asyncapi.components ?? {};
       components.operations = { ...components.operations ?? {}, ...operations };

@@ -33,6 +33,33 @@ describe('convert() - 2.X.X to 3.X.X versions', () => {
     assertResults(output, result);
   });
 
+  it('should not add empty messages or operations for channels without operations', () => {
+    const input = {
+      asyncapi: '2.6.0',
+      info: { title: 'Test', version: '1.0.0' },
+      channels: {
+        'a/b': { description: 'No operations' },
+        'c/d': { publish: { operationId: 'publishC' } },
+      },
+    };
+    const result = convert(input as any, '3.0.0') as any;
+    expect(result.channels['a/b'].messages).toBeUndefined();
+    expect(result.channels['c/d'].messages).toBeUndefined();
+    expect(result.operations.publishC).toBeDefined();
+  });
+
+  it('should not add empty operations when no channel has operations', () => {
+    const input = {
+      asyncapi: '2.6.0',
+      info: { title: 'Test', version: '1.0.0' },
+      channels: {
+        'a/b': { description: 'No operations' },
+      },
+    };
+    const result = convert(input as any, '3.0.0') as any;
+    expect(result.operations).toBeUndefined();
+  });
+
   it('should handle parameter object', () => {
     const input = fs.readFileSync(path.resolve(__dirname, 'input', '2.6.0', 'for-3.0.0-with-reference-parameter.yml'), 'utf8');
     const output = fs.readFileSync(path.resolve(__dirname, 'output', '3.0.0', 'from-2.6.0-with-reference-parameter.yml'), 'utf8');
